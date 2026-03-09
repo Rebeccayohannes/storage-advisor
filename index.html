@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MSPH — Choose the Right Data Storage</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0f2240;
+    --columbia: #003087;
+    --gold: #c4a44a;
+    --cream: #faf8f3;
+    --ink: #1a1a1a;
+    --muted: #6b6860;
+    --border: #dddad2;
+    --warning: #8b4513;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--ink); min-height: 100vh; }
+
+  header {
+    background: var(--navy); padding: 0; position: relative; overflow: hidden;
+  }
+  header::before {
+    content:''; position:absolute; top:0;left:0;right:0;bottom:0;
+    background: repeating-linear-gradient(45deg,transparent,transparent 40px,rgba(255,255,255,0.015) 40px,rgba(255,255,255,0.015) 80px);
+  }
+  .header-inner {
+    position:relative; max-width:860px; margin:0 auto; padding:2.5rem 2rem 2rem;
+    display:flex; align-items:flex-start; gap:1.5rem;
+  }
+  .header-badge {
+    background:var(--gold); color:var(--navy); font-size:0.65rem; font-weight:500;
+    letter-spacing:0.15em; text-transform:uppercase; padding:0.3rem 0.7rem;
+    white-space:nowrap; margin-top:0.4rem;
+  }
+  .header-text h1 { font-family:'DM Serif Display',serif; font-size:2rem; color:white; line-height:1.2; font-weight:400; }
+  .header-text p { color:rgba(255,255,255,0.6); font-size:0.88rem; margin-top:0.4rem; font-weight:300; }
+  .gold-bar { height:3px; background:linear-gradient(90deg,var(--gold),transparent); }
+
+  .progress-wrap {
+    background:white; border-bottom:1px solid var(--border); padding:0.8rem 2rem;
+    position:sticky; top:0; z-index:100; box-shadow:0 2px 8px rgba(0,0,0,0.06);
+  }
+  .progress-inner { max-width:860px; margin:0 auto; display:flex; align-items:center; gap:1rem; }
+  .progress-label { font-size:0.75rem; color:var(--muted); letter-spacing:0.08em; text-transform:uppercase; white-space:nowrap; }
+  .progress-bar-bg { flex:1; height:4px; background:var(--border); border-radius:2px; overflow:hidden; }
+  .progress-bar-fill { height:100%; background:linear-gradient(90deg,var(--columbia),var(--gold)); border-radius:2px; transition:width 0.4s ease; }
+  .progress-count { font-size:0.75rem; color:var(--muted); white-space:nowrap; }
+
+  main { max-width:860px; margin:0 auto; padding:2rem; }
+
+  .section-label {
+    display:flex; align-items:center; gap:0.7rem; margin-bottom:1rem; margin-top:2rem;
+  }
+  .section-label:first-child { margin-top:0; }
+  .section-icon {
+    width:28px; height:28px; border-radius:50%; background:var(--navy); color:white;
+    display:flex; align-items:center; justify-content:center; font-size:0.75rem; flex-shrink:0;
+  }
+  .section-name { font-size:0.7rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--muted); font-weight:500; }
+  .section-line { flex:1; height:1px; background:var(--border); }
+
+  .question-card {
+    background:white; border:1px solid var(--border); padding:1.4rem 1.6rem;
+    margin-bottom:0.8rem; transition:border-color 0.2s, opacity 0.3s; position:relative;
+  }
+  .question-card.answered { border-left:3px solid var(--columbia); }
+  .question-card.locked {
+    opacity:0.35; pointer-events:none;
+  }
+  .question-card.conditional-hidden { display:none; }
+
+  .q-number { font-size:0.68rem; color:var(--gold); letter-spacing:0.15em; text-transform:uppercase; font-weight:500; margin-bottom:0.5rem; }
+  .q-text { font-size:0.97rem; line-height:1.5; color:var(--ink); margin-bottom:1rem; font-weight:400; }
+  .q-note { font-size:0.78rem; color:var(--muted); margin-bottom:0.8rem; font-style:italic; }
+
+  .options { display:flex; flex-wrap:wrap; gap:0.5rem; }
+  .opt-btn {
+    padding:0.4rem 1rem; border:1.5px solid var(--border); background:var(--cream);
+    color:var(--ink); cursor:pointer; font-family:'DM Sans',sans-serif; font-size:0.83rem;
+    transition:all 0.15s; font-weight:400; letter-spacing:0.01em;
+  }
+  .opt-btn:hover { border-color:var(--columbia); background:white; }
+  .opt-btn.selected { background:var(--navy); color:white; border-color:var(--navy); }
+  .opt-btn.idk { border-style:dashed; color:var(--muted); font-size:0.78rem; }
+  .opt-btn.idk.selected { background:var(--warning); border-color:var(--warning); border-style:solid; color:white; }
+
+  /* Result */
+  #result { display:none; margin-top:2rem; animation:fadeUp 0.5s ease; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+  .result-header { font-size:0.7rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--muted); margin-bottom:1rem; }
+  .result-card { padding:2rem; color:white; position:relative; overflow:hidden; }
+  .result-card::after { content:''; position:absolute; right:-20px; top:-20px; width:120px; height:120px; border-radius:50%; background:rgba(255,255,255,0.08); }
+  .result-icon { font-size:2.2rem; margin-bottom:0.5rem; }
+  .result-label { font-size:0.7rem; letter-spacing:0.2em; text-transform:uppercase; opacity:0.75; margin-bottom:0.3rem; }
+  .result-name { font-family:'DM Serif Display',serif; font-size:1.8rem; font-weight:400; line-height:1.2; }
+  .result-desc { margin-top:0.8rem; font-size:0.88rem; opacity:0.85; line-height:1.6; font-weight:300; }
+  .result-meta { margin-top:1.5rem; display:flex; flex-wrap:wrap; gap:0.6rem; }
+  .meta-tag { background:rgba(255,255,255,0.15); padding:0.25rem 0.7rem; font-size:0.75rem; border-radius:2px; }
+
+  .review-card { background:#fff8f0; border:2px solid var(--gold); padding:1.5rem; }
+  .review-card h3 { font-family:'DM Serif Display',serif; font-size:1.3rem; color:var(--warning); font-weight:400; margin-bottom:0.5rem; }
+  .review-card p { color:var(--muted); font-size:0.88rem; line-height:1.6; }
+  .review-card a { display:inline-block; margin-top:1rem; background:var(--navy); color:white; padding:0.5rem 1.2rem; text-decoration:none; font-size:0.82rem; letter-spacing:0.08em; text-transform:uppercase; }
+
+  .summary { margin-top:1.2rem; background:white; border:1px solid var(--border); padding:1.2rem 1.4rem; }
+  .summary h4 { font-size:0.7rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--muted); margin-bottom:0.8rem; }
+  .summary-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:0.5rem; }
+  .summary-item { font-size:0.82rem; display:flex; flex-direction:column; gap:0.1rem; }
+  .summary-q { color:var(--muted); font-size:0.75rem; }
+  .summary-a { color:var(--ink); font-weight:500; }
+
+  .reset-btn {
+    display:inline-block; margin-top:1.2rem; padding:0.6rem 1.4rem; background:transparent;
+    border:1.5px solid var(--navy); color:var(--navy); cursor:pointer;
+    font-family:'DM Sans',sans-serif; font-size:0.82rem; letter-spacing:0.08em;
+    text-transform:uppercase; transition:all 0.2s;
+  }
+  .reset-btn:hover { background:var(--navy); color:white; }
+
+  footer { text-align:center; padding:2rem; color:var(--muted); font-size:0.78rem; border-top:1px solid var(--border); margin-top:3rem; }
+
+  @media(max-width:600px) {
+    .header-inner { flex-direction:column; gap:0.8rem; }
+    main { padding:1.2rem; }
+    .result-name { font-size:1.4rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-badge">MSPH<br>Research<br>Computing</div>
+    <div class="header-text">
+      <h1>Choose the Right Data Storage</h1>
+      <p>Answer a few questions to find the right storage solution for your research data.</p>
+    </div>
+  </div>
+  <div class="gold-bar"></div>
+</header>
+
+<div class="progress-wrap">
+  <div class="progress-inner">
+    <span class="progress-label">Progress</span>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+    </div>
+    <span class="progress-count" id="progressCount">0 / 13</span>
+  </div>
+</div>
+
+<main>
+
+  <!-- ── SECTION 1: Compliance ── -->
+  <div class="section-label">
+    <div class="section-icon">🔒</div>
+    <span class="section-name">Compliance & Sensitivity</span>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="question-card" id="card-q1">
+    <div class="q-number">Question 1 of 13</div>
+    <div class="q-text">Does the data contain PHI or PII?</div>
+    <div class="options">
+      <button class="opt-btn" onclick="answer('q1','Yes',event)">Yes</button>
+      <button class="opt-btn" onclick="answer('q1','No',event)">No</button>
+      <button class="opt-btn idk" onclick="answer('q1','idk',event)">I don't know</button>
+    </div>
+  </div>
+
+  <div class="question-card locked" id="card-q2">
+    <div class="q-number">Question 2 of 13</div>
+    <div class="q-text">Is the data covered by HIPAA or IRB protocol?</div>
+    <div class="options">
+      <button class="opt-btn" onclick="answer('q2','Yes',event)">Yes</button>
+      <button class="opt-btn" onclick="answer('q2','No',event)">No</button>
+      <button class="opt-btn idk" onclick="answer('q2','idk',event)">I don't know</button>
+    </div>
+  </div>
+
+  <div class="question-card locked" id="card-q3">
+    <div class="q-number">Question 3 of 13</div>
+    <div class="q-text">Does the project require encrypted storage and restricted access control?</div>
+    <div class="options">
+      <button class="opt-btn" onclick="answer('q3','Yes',event)">Yes</button>
+      <button class="opt-btn" onclick="answer('q3','No',event)">No</button>
+      <button class="opt-btn idk" onclick="answer('q3','idk',event)">I don't know</button>
+    </div>
+  </div>
+
+  <!-- ── SECTION 2: Data Characteristics ── -->
+  <div class="section-label">
+    <div class="section-icon">📁</div>
+    <span class="section-name">Data Characteristics</span>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="question-card locked" id="card-q4">
+    <div class="q-number">Question 4 of 13</div>
+    <div class="q-text">Can the data be regenerated if deleted?</div>
+    <div class="options">
+      <button class="opt-btn" onclick="answer('q4','Yes',event)">Yes</button>
+      <button class="opt-btn" onclick="answer('q4','No',event)">No</button>
+      <button class="opt-btn idk" onclick="answer('q4','idk',event)">I don't know</button>
+    </div>
+  </div>
+
+  <div class="question-card locked" id="card-q5">
+    <div class="q-number">Question 5 of 13</div>
+    <div class="q-text">How would you describe the nature of this data?</div>
+    <div class="options">
+      <button class="opt-btn" onclick="answer('q5','Temporary',event)">Temporary</button>
+      <button class="opt-btn" onclick="answer('q5','Reproducible',event)">Reproducible</button>
+      <button class="opt-btn" onclick="answer('q5','Permanent',event)">Permanent / Irreplaceable</button>
+    </div>
+  </div>
+
+  <div class="question-card locked" id="card-q6">
+    <div class="q-number">Question 6 of 13</div>
+    <div class="q-text">Is the dataset expected to remain under 1TB total?</div>
+    <div class="options">
+      <button class="opt-btn" onclick="answer('q6','Yes',event)">Yes</button>
+      <button class="opt-btn" onclick="answer('q6','No',event)">No</button>
+      <button class="opt-btn idk" onclick="answer('q6','idk',event)">I don't know</button>
+    </div>
+  </div>
+
+  <!-- ── SECTION 3: Compute ── -->
+  <div class="section-label">
+    <div class="section-icon">⚙️</div>
+    <span class="section-name">Compute & Performance</span>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="question-card locked" id="card-q7">
+    <div class="q-number">Question 7 of 13</div>
+    <div class="q-text">Will the data be actively used for HPC jobs?</div>
+    <div class="options">
+      <button class="opt-btn" onclick="answer('q7','Yes',event)">Yes</button>
+      <button class="opt-btn" onclick="answer('q7','No',event)">No</button>
+    </div>
+  </div>
+
+  <!-- Q8: HPC only -->
+  <div class="question-card locked conditional-hidden" id="card-q8">
+    <div class="q-number">Question 8 of 13</div>
+    <div class="q-note">↳ Shown because you selected HPC jobs</div>
+    <div class="q-text">Is high I/O performance required for these HPC jobs?</div>
+    <div class="options">
+      <button class="opt-btn" onclick="answer('q8','Yes',event)">Yes</button>
+      <button class="opt-btn" onclick="answer('q8','No',event)">No</button>
+      <button class="opt-btn idk" onclick="answer('q8','idk',event)">I don't know</button>
+    </div>
+  </div>
+
+  <!-- ── SECTION 4: Access & Collaboration ── -->
+  <div class="section-label">
+    <div class="section-icon">👥</div>
+    <span class="section-name">Access & Collaboration</span>
+    <div class="section-line"></div>
+  </div>
+
+  <!-- Q9: Non-HPC only -->
+  <div class="question-card locked conditional-hidden" id="card-q9">
+    <div class="q-number">Question 9 of 13</div>
+    <div class="q-note">↳ Shown because you selected non-HPC</div>
+    <div class="q-text">Will multiple users require access to this data?</div>
+    <div class="options">
+      <button class="opt-btn" onclick="answer('q9','Yes',event)">Yes</button>
+      <button class="opt-btn" onclick="answer('q9','No',event)">No</button>
+      <button class="opt-btn idk" onclick="answer('q9','idk',event)">I don't know</button>
+    </div>
+  </div>
+
+  <div class="question-card locked" id="card-q10">
+    <div class="q-number">Question 10 of 13</div>
+    <div class="q-text">Does the project require external collaborator access?</div>
+    <div class="options">
+      <button class="opt-btn" onclick="answer('q10','Yes',event)">Yes</button>
+      <button class="opt-btn" onclick="answer('q10','No',event)">No</button>
+      <button class="opt-btn idk" onclick="answer('q10','idk',event)">I don't know</button>
+    </div>
+  </div>
+
+  <!-- ── SECTION 5: Retention ── -->
+  <div class="section-label">
+    <div class="section-icon">🗄️</div>
+    <span class="section-name">Retention</span>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="question-card locked" id="card-q11">
+    <div class="q-number">Question 11 of 13</div>
+    <div class="q-text">Is long-term retention (3+ years) required by grant or publication policy?</div>
+    <div class="options">
+      <button class="opt-btn" onclick="answer('q11','Yes',event)">Yes</button>
+      <button class="opt-btn" onclick="answer('q11','No',event)">No</button>
+      <button class="opt-btn idk" onclick="answer('q11','idk',event)">I don't know</button>
+    </div>
+  </div>
+
+  <div class="question-card locked" id="card-q12">
+    <div class="q-number">Question 12 of 13</div>
+    <div class="q-text">How frequently will you need to access or retrieve this data after storing it?</div>
+    <div class="options">
+      <button class="opt-btn" onclick="answer('q12','Regular',event)">Regularly (weekly / monthly)</button>
+      <button class="opt-btn" onclick="answer('q12','Occasional',event)">Occasionally (a few times a year)</button>
+      <button class="opt-btn" onclick="answer('q12','Rare',event)">Rarely or never (true archival)</button>
+    </div>
+  </div>
+
+  <!-- ── SECTION 6: Cost ── -->
+  <div class="section-label">
+    <div class="section-icon">💰</div>
+    <span class="section-name">Cost & Funding</span>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="question-card locked" id="card-q13">
+    <div class="q-number">Question 13 of 15</div>
+    <div class="q-text">Is there grant funding available to support data storage costs?</div>
+    <div class="options">
+      <button class="opt-btn" onclick="answer('q13','Yes',event)">Yes</button>
+      <button class="opt-btn" onclick="answer('q13','No',event)">No</button>
+      <button class="opt-btn idk" onclick="answer('q13','idk',event)">I don't know</button>
+    </div>
+  </div>
+
+  <!-- Q14: only shown if Q13 = Yes -->
+  <div class="question-card locked conditional-hidden" id="card-q14">
+    <div class="q-number">Question 14 of 15</div>
+    <div class="q-note">↳ Shown because grant funding is available</div>
+    <div class="q-text">Is the data part of a grant-funded project?</div>
+    <div class="options">
+      <button class="opt-btn" onclick="answer('q14','Yes',event)">Yes</button>
+      <button class="opt-btn" onclick="answer('q14','No',event)">No</button>
+    </div>
+  </div>
+
+  <!-- Q15: only shown if Q14 = Yes -->
+  <div class="question-card locked conditional-hidden" id="card-q15">
+    <div class="q-number">Question 15 of 15</div>
+    <div class="q-note">↳ Shown because data is part of a grant-funded project</div>
+    <div class="q-text">Does the project require cloud computing access alongside data storage?</div>
+    <div class="options">
+      <button class="opt-btn" onclick="answer('q15','Yes',event)">Yes</button>
+      <button class="opt-btn" onclick="answer('q15','No',event)">No</button>
+      <button class="opt-btn idk" onclick="answer('q15','idk',event)">I don't know</button>
+    </div>
+  </div>
+
+  <!-- ── RESULT ── -->
+  <div id="result">
+    <div class="result-header">— Recommendation</div>
+    <div id="result-inner"></div>
+    <div id="summary-box" class="summary" style="display:none">
+      <h4>Your Answers Summary</h4>
+      <div class="summary-grid" id="summary-grid"></div>
+    </div>
+    <button class="reset-btn" onclick="resetForm()">↺ Start Over</button>
+  </div>
+
+</main>
+
+<footer>
+  Columbia University Mailman School of Public Health &nbsp;·&nbsp; Research Computing Support<br>
+  <span style="opacity:0.6">Questions? Contact the Research Computing team.</span>
+</footer>
+
+<script>
+const answers = {};
+
+const SEQUENCE = ['q1','q2','q3','q4','q5','q6','q7']; // base always-shown questions
+// q8 shown if q7=Yes, q9 shown if q7=No, then q10-q13 always shown after q7
+
+const STORAGE = {
+  WEKA:         { name:"C2B2 WEKA",                    icon:"⚡", color:"#0f2240", desc:"High-performance parallel HPC storage optimized for active compute workloads and large research datasets.", tags:["$409/TB/year","16TB file limit","HIPAA compliant","Command-line access"] },
+  ISILON:       { name:"C2B2 Archive (Isilon)",         icon:"🗄️", color:"#1a3a6b", desc:"Lower-cost archival storage for HPC environments. Best for long-term retention of research data no longer actively computed on.", tags:["$102/TB/year","Command-line access","Not for sharing","HPC archival"] },
+  ONEDRIVE:     { name:"OneDrive",                      icon:"☁️", color:"#0053a0", desc:"Best for small, single-user datasets. Included free with your CUIMC account with 1TB storage and HIPAA compliance.", tags:["1TB free","100GB file limit","HIPAA compliant","Web access"] },
+  BOX:          { name:"Box",                           icon:"📦", color:"#1e4d8c", desc:"Secure collaboration platform with unlimited storage. Best for external collaboration and secure document sharing.", tags:["$145/user/year","Unlimited storage","5GB file limit","HIPAA compliant"] },
+  TEAMS:        { name:"Teams / SharePoint",            icon:"👥", color:"#4a4a9c", desc:"Internal CUIMC collaboration platform. Free with your CUIMC account, best for internal lab collaboration and shared documents.", tags:["Free","Unlimited storage","100GB file limit","HIPAA compliant"] },
+  RONIN_ISOLATE:{ name:"Ronin-Isolate (S3 Secure)",     icon:"🔒", color:"#7a1f1f", desc:"HIPAA-compliant cloud object storage for secure research workflows involving regulated or sensitive data.", tags:["~$0.023/GB","5TB file limit","HIPAA compliant","Web access"] },
+  RONIN_S3:     { name:"Ronin (AWS S3 Standard)",       icon:"🌐", color:"#8b4513", desc:"Scalable cloud object storage for research workflows requiring elastic scaling and external or frequent access.", tags:["~$0.023/GB","5TB file limit","Not HIPAA compliant","Web access"] },
+  GLACIER:      { name:"Ronin (AWS S3 Glacier)",        icon:"🧊", color:"#1e6b45", desc:"Low-cost archival cloud storage for rarely accessed data. Important: retrieval delay of minutes to hours applies — not suitable for regular access.", tags:["~$0.001–$0.004/GB","Retrieval delay","Not for active compute","Long-term archival"] },
+  REVIEW:       { name:"Research Computing Review Required", icon:"⚠️", color:null, desc:null, tags:[] }
+};
+
+const Q_LABELS = {
+  q1:"PHI or PII", q2:"HIPAA/IRB", q3:"Encrypted storage",
+  q4:"Data regenerable", q5:"Data nature", q6:"Under 1TB",
+  q7:"HPC jobs", q8:"High I/O (HPC)", q9:"Multiple users",
+  q10:"External collab", q11:"Long-term retention",
+  q12:"Access frequency", q13:"Storage funding",
+  q14:"Grant-funded project", q15:"Cloud computing needed"
+};
+
+function getActiveQuestions() {
+  const base = ['q1','q2','q3','q4','q5','q6','q7'];
+  if (!answers.q7) return base;
+  const branched = answers.q7 === 'Yes' ? ['q8'] : ['q9'];
+  const rest = ['q10','q11','q12','q13'];
+  const grantBranch = answers.q13 === 'Yes' ? ['q14'] : [];
+  const computeBranch = answers.q14 === 'Yes' ? ['q15'] : [];
+  return [...base, ...branched, ...rest, ...grantBranch, ...computeBranch];
+}
+
+function answer(qid, val, event) {
+  answers[qid] = val;
+
+  // Mark selected button
+  document.querySelectorAll(`#card-${qid} .opt-btn`).forEach(b => b.classList.remove('selected'));
+  if (event && event.target) event.target.classList.add('selected');
+  document.getElementById(`card-${qid}`).classList.add('answered');
+
+  // Immediate escalation on compliance IDK
+  if (['q1','q2','q3'].includes(qid) && val === 'idk') {
+    showResult('REVIEW');
+    return;
+  }
+
+  // Handle Q13 branching — show Q14 if funded
+  if (qid === 'q13') {
+    if (val === 'Yes') {
+      document.getElementById('card-q14').classList.remove('conditional-hidden');
+      document.getElementById('card-q14').classList.remove('locked');
+    } else {
+      document.getElementById('card-q14').classList.add('conditional-hidden');
+      document.getElementById('card-q15').classList.add('conditional-hidden');
+      delete answers.q14;
+      delete answers.q15;
+    }
+  }
+
+  // Handle Q14 branching — show Q15 if grant-based
+  if (qid === 'q14') {
+    if (val === 'Yes') {
+      document.getElementById('card-q15').classList.remove('conditional-hidden');
+      document.getElementById('card-q15').classList.remove('locked');
+    } else {
+      document.getElementById('card-q15').classList.add('conditional-hidden');
+      delete answers.q15;
+    }
+  }
+  if (qid === 'q7') {
+    const q8card = document.getElementById('card-q8');
+    const q9card = document.getElementById('card-q9');
+    if (val === 'Yes') {
+      q8card.classList.remove('conditional-hidden');
+      q9card.classList.add('conditional-hidden');
+      delete answers.q9;
+    } else {
+      q9card.classList.remove('conditional-hidden');
+      q8card.classList.add('conditional-hidden');
+      delete answers.q8;
+    }
+    // Unlock downstream questions
+    ['card-q10','card-q11','card-q12','card-q13'].forEach(id => {
+      document.getElementById(id).classList.remove('locked');
+    });
+    // Unlock the conditional card
+    (val === 'Yes' ? document.getElementById('card-q8') : document.getElementById('card-q9'))
+      .classList.remove('locked');
+  }
+
+  // Unlock next question in sequence
+  unlockNext(qid);
+  updateProgress();
+  checkComplete();
+}
+
+function unlockNext(qid) {
+  const active = getActiveQuestions();
+  const idx = active.indexOf(qid);
+  if (idx !== -1 && idx < active.length - 1) {
+    const nextId = active[idx + 1];
+    const nextCard = document.getElementById(`card-${nextId}`);
+    if (nextCard) nextCard.classList.remove('locked');
+  }
+}
+
+function updateProgress() {
+  const active = getActiveQuestions();
+  const answered = active.filter(q => answers[q] !== undefined).length;
+  const pct = Math.round((answered / active.length) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressCount').textContent = `${answered} / ${active.length}`;
+}
+
+function checkComplete() {
+  const active = getActiveQuestions();
+  if (!answers.q7) return;
+  if (active.every(q => answers[q] !== undefined)) {
+    showResult(recommend());
+  }
+}
+
+function recommend() {
+  const a = answers;
+  // Escalation
+  if (a.q1==='idk'||a.q2==='idk'||a.q3==='idk'||a.q13==='idk') return 'REVIEW';
+
+  const hasCompliance = a.q1==='Yes'||a.q2==='Yes'||a.q3==='Yes';
+  const isCold        = a.q12 === 'Rare';
+  const isOccasional  = a.q12 === 'Occasional';
+
+  // ── GRANT + CLOUD COMPUTING PATH ──
+  // Grant-funded project + cloud computing needed → Ronin (compliance variant if PHI)
+  if (a.q14==='Yes' && a.q15==='Yes') {
+    return hasCompliance ? 'RONIN_ISOLATE' : 'RONIN_S3';
+  }
+  // Grant-funded but cloud computing unknown → escalate
+  if (a.q14==='Yes' && a.q15==='idk') return 'REVIEW';
+  // Grant-funded but no cloud computing → fall through to normal logic below
+
+  // ── HPC PATH ──
+  if (a.q7==='Yes') {
+    if (a.q13==='No') return 'REVIEW'; // All HPC options are paid — no funding means contact RC team
+    if (a.q8==='Yes'||a.q8==='idk') return 'WEKA';
+    if (a.q11==='Yes' && (isCold||isOccasional)) return 'ISILON';
+    return 'WEKA';
+  }
+
+  // ── NON-HPC + COMPLIANCE ──
+  if (hasCompliance) {
+    if (a.q10==='Yes') {
+      if (a.q13==='No') return 'REVIEW'; // Box is paid
+      return 'BOX';
+    }
+    if (a.q9==='Yes')  return 'TEAMS';   // Free
+    if (a.q11==='Yes' && isCold) {
+      if (a.q13==='No') return 'REVIEW'; // Ronin-Isolate is paid
+      return 'RONIN_ISOLATE';
+    }
+    if (a.q6==='Yes')  return 'ONEDRIVE'; // Free
+    if (a.q13==='No')  return 'REVIEW';   // Ronin-Isolate is paid
+    return 'RONIN_ISOLATE';
+  }
+
+  // ── NON-HPC + NO COMPLIANCE ──
+  // Special dual-recommendation scenario:
+  // No HPC + No compliance + long retention + cold/occasional + funded → show BOTH Glacier AND Isilon
+  if (a.q7==='No' && !hasCompliance && a.q11==='Yes' && (isCold||isOccasional) && a.q13==='Yes') {
+    return 'DUAL_ARCHIVAL';
+  }
+
+  if (a.q10==='Yes') {
+    if (a.q13==='Yes') return 'RONIN_S3';
+    return 'REVIEW'; // External collab needs paid option — no free alternative
+  }
+  if (a.q11==='Yes' && isCold)       { if (a.q13==='Yes') return 'GLACIER';   return 'REVIEW'; }
+  if (a.q11==='Yes' && isOccasional) { if (a.q13==='Yes') return 'RONIN_S3';  return 'REVIEW'; }
+  if (a.q11==='Yes')                 return 'TEAMS'; // Long retention but regular access — Teams is free
+  if (a.q9==='Yes')  return 'TEAMS';
+  return 'ONEDRIVE';
+}
+
+function showResult(key) {
+  const resultEl = document.getElementById('result');
+  const inner = document.getElementById('result-inner');
+
+  if (key === 'REVIEW') {
+    const noFunding = answers.q13 === 'No';
+    inner.innerHTML = `
+      <div class="review-card">
+        <h3>⚠️ Please Contact the Research Computing Team</h3>
+        <p>${noFunding
+          ? 'Based on your storage needs, the suitable options require funding that you have indicated is not currently available. The Research Computing team can help you explore cost options, identify alternative solutions, or assist with budget planning for your project.'
+          : 'Your responses indicate uncertainty about compliance requirements or storage needs. A Research Computing team member will review your responses and contact you to identify the right storage solution.'
+        }</p>
+        <a href="mailto:research-computing@cumc.columbia.edu">Contact Research Computing →</a>
+      </div>`;
+    document.getElementById('summary-box').style.display = 'block';
+    buildSummary();
+
+  } else if (key === 'DUAL_ARCHIVAL') {
+    const glacier = STORAGE['GLACIER'];
+    const isilon  = STORAGE['ISILON'];
+    inner.innerHTML = `
+      <div style="margin-bottom:0.8rem;">
+        <div style="font-size:0.7rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--muted);margin-bottom:0.6rem;">— Two Archival Options Available</div>
+        <div style="background:#e8f4e8;border:1px solid #c3e0c3;padding:0.9rem 1.2rem;margin-bottom:0.8rem;font-size:0.82rem;color:#1e4d1e;line-height:1.6;">
+          Your data qualifies for two archival storage options. Both are suitable — your choice depends on whether you prefer <strong>cloud-based access</strong> or <strong>HPC command-line access</strong>. Review both below before deciding.
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div>
+          <div style="font-size:0.68rem;color:var(--gold);letter-spacing:0.15em;text-transform:uppercase;font-weight:500;margin-bottom:0.5rem;">Option A — Cloud Archival</div>
+          <div class="result-card" style="background:${glacier.color};height:100%;">
+            <div class="result-icon">${glacier.icon}</div>
+            <div class="result-label">Recommended Storage</div>
+            <div class="result-name" style="font-size:1.3rem;">${glacier.name}</div>
+            <div class="result-desc">${glacier.desc}</div>
+            <div class="result-meta">${glacier.tags.map(t=>`<span class="meta-tag">${t}</span>`).join('')}</div>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:0.68rem;color:var(--gold);letter-spacing:0.15em;text-transform:uppercase;font-weight:500;margin-bottom:0.5rem;">Option B — HPC Archival</div>
+          <div class="result-card" style="background:${isilon.color};height:100%;">
+            <div class="result-icon">${isilon.icon}</div>
+            <div class="result-label">Recommended Storage</div>
+            <div class="result-name" style="font-size:1.3rem;">${isilon.name}</div>
+            <div class="result-desc">${isilon.desc}</div>
+            <div class="result-meta">${isilon.tags.map(t=>`<span class="meta-tag">${t}</span>`).join('')}</div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:1rem;background:white;border:1px solid var(--border);padding:1rem 1.2rem;">
+        <div style="font-size:0.7rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);margin-bottom:0.6rem;">How to choose between them</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;font-size:0.82rem;">
+          <div>
+            <div style="font-weight:500;margin-bottom:0.3rem;">Choose Glacier if:</div>
+            <div style="color:var(--muted);line-height:1.6;">
+              ✔ You prefer web-based access<br>
+              ✔ Data does not originate from HPC<br>
+              ✔ Lowest possible cost is the priority<br>
+              ✔ You are comfortable with retrieval delays
+            </div>
+          </div>
+          <div>
+            <div style="font-weight:500;margin-bottom:0.3rem;">Choose C2B2 Isilon if:</div>
+            <div style="color:var(--muted);line-height:1.6;">
+              ✔ Data currently lives on C2B2 WEKA<br>
+              ✔ You work on the HPC command line<br>
+              ✔ You may occasionally rerun analyses<br>
+              ✔ You prefer keeping data within CUIMC infrastructure
+            </div>
+          </div>
+        </div>
+      </div>`;
+    buildSummary();
+    document.getElementById('summary-box').style.display = 'block';
+
+  } else {
+    const s = STORAGE[key];
+    const tags = s.tags.map(t => `<span class="meta-tag">${t}</span>`).join('');
+    inner.innerHTML = `
+      <div class="result-card" style="background:${s.color}">
+        <div class="result-icon">${s.icon}</div>
+        <div class="result-label">Recommended Storage</div>
+        <div class="result-name">${s.name}</div>
+        <div class="result-desc">${s.desc}</div>
+        <div class="result-meta">${tags}</div>
+      </div>`;
+    buildSummary();
+    document.getElementById('summary-box').style.display = 'block';
+  }
+
+  resultEl.style.display = 'block';
+  setTimeout(() => resultEl.scrollIntoView({ behavior:'smooth', block:'start' }), 100);
+}
+
+function buildSummary() {
+  const grid = document.getElementById('summary-grid');
+  const active = getActiveQuestions();
+  grid.innerHTML = active.map(q => {
+    const raw = answers[q];
+    const val = raw === 'idk' ? "I don't know" : raw;
+    return `<div class="summary-item">
+      <span class="summary-q">${Q_LABELS[q]}</span>
+      <span class="summary-a">${val || '—'}</span>
+    </div>`;
+  }).join('');
+}
+
+function resetForm() {
+  Object.keys(answers).forEach(k => delete answers[k]);
+  document.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+  document.querySelectorAll('.question-card').forEach(c => {
+    c.classList.remove('answered');
+    if (c.id !== 'card-q1') c.classList.add('locked');
+  });
+  // Re-hide conditional cards
+  document.getElementById('card-q8').classList.add('conditional-hidden');
+  document.getElementById('card-q9').classList.add('conditional-hidden');
+  document.getElementById('card-q14').classList.add('conditional-hidden');
+  document.getElementById('card-q15').classList.add('conditional-hidden');
+  document.getElementById('result').style.display = 'none';
+  document.getElementById('progressFill').style.width = '0%';
+  document.getElementById('progressCount').textContent = '0 / 13';
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+</script>
+</body>
+</html>
